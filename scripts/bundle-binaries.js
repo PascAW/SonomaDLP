@@ -54,15 +54,20 @@ function chmodIfPossible(filePath) {
 
 function extractZip(zipPath, destDir) {
   ensureDir(destDir);
-  const unzip = spawnSync('unzip', ['-o', zipPath, '-d', destDir], { encoding: 'utf8' });
-  if (unzip.status === 0) return;
+  if (process.platform !== 'win32') {
+    const unzip = spawnSync('unzip', ['-o', zipPath, '-d', destDir], { encoding: 'utf8' });
+    if (unzip.status === 0) return;
+  } else {
+    const tar = spawnSync('tar', ['-xf', zipPath, '-C', destDir], { encoding: 'utf8' });
+    if (tar.status === 0) return;
+  }
   const powershell = spawnSync('powershell.exe', [
     '-NoProfile',
     '-Command',
     `Expand-Archive -LiteralPath '${zipPath.replace(/'/g, "''")}' -DestinationPath '${destDir.replace(/'/g, "''")}' -Force`,
   ], { encoding: 'utf8' });
   if (powershell.status !== 0) {
-    throw new Error(`Could not extract ${zipPath}: ${unzip.stderr || powershell.stderr || 'unzip failed'}`);
+    throw new Error(`Could not extract ${zipPath}: ${powershell.stderr || 'unzip failed'}`);
   }
 }
 
