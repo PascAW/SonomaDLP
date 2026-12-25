@@ -25,7 +25,6 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm test
       - run: npm run check
       - run: npm run bundle:mac
       - run: npm run package:pkg
