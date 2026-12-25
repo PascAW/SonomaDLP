@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<installer-gui-script minSpecVersion="2">
+    <title>SonomaDLP 1.0.0</title>
+    <organization>com.sonomadlp</organization>
+    <welcome file="welcome.html" mime-type="text/html"/>
+    <conclusion file="conclusion.html" mime-type="text/html"/>
+    <options customize="never" require-scripts="false" hostArchitectures="x86_64,arm64"/>
+    <domains enable_anywhere="false" enable_currentUserHome="false" enable_localSystem="true"/>
+    <choices-outline>
+        <line choice="default">
+            <line choice="com.sonomadlp.resolve.pkg"/>
+        </line>
+    </choices-outline>
+    <choice id="default" title="SonomaDLP"/>
+    <choice id="com.sonomadlp.resolve.pkg" visible="false" title="SonomaDLP">
+        <pkg-ref id="com.sonomadlp.resolve.pkg"/>
+    </choice>
+    <pkg-ref id="com.sonomadlp.resolve.pkg" version="1.0.0" onConclusion="none">SonomaDLP-component.pkg</pkg-ref>
+</installer-gui-script>

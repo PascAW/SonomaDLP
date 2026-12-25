@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en" data-text-size="default" data-image-size="medium">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self'; font-src 'self'; script-src 'self';" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SonomaDLP</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="titlebar">
+      <div class="title-left">
+        <img class="app-logo hidden" id="appLogo" alt="" />
+        <span class="app-mark" id="appMark" aria-hidden="true"></span>
+        <div>
+          <div class="app-title">SonomaDLP</div>
+          <div class="app-subtitle" id="modeLabel">Starting…</div>
+        </div>
+      </div>
+      <div class="title-actions">
+        <button class="icon-btn" id="pinBtn" title="Keep on top" aria-label="Keep on top" aria-pressed="false">Pin</button>
+        <button class="icon-btn" id="settingsBtn" title="Settings" aria-label="Settings">Settings</button>
+      </div>
+    </header>
+
+    <div class="update-banner hidden" id="updateBanner">
+      <div class="update-banner-copy">
+        <strong id="updateBannerTitle">A new SonomaDLP version is available.</strong>
+        <button class="text-btn" id="updateNotesBtn" type="button">Release notes</button>
+      </div>
+      <div class="update-banner-actions">
+        <button class="btn primary small" id="bannerUpdateBtn" type="button">Update</button>
+        <button class="icon-btn" id="dismissUpdateBtn" type="button" aria-label="Dismiss update">Close</button>
+      </div>
+      <div class="progress hidden" id="bannerUpdateProgressWrap"><span id="bannerUpdateProgressBar"></span></div>
+    </div>
+
+    <nav class="tab-strip" id="tabStrip" aria-label="SonomaDLP sections">
+      <button class="tab active" data-tab="download">Download</button>
+      <button class="tab" data-tab="search">Search</button>
+      <button class="tab" data-tab="queue">Queue <span class="tab-badge" id="queueBadge">0</span></button>
+      <button class="tab" data-tab="playlists">Playlists <span class="tab-badge hidden" id="playlistBadge">0</span></button>
+    </nav>
+
+    <section class="active-tray hidden" id="activeTray" aria-live="polite">
+      <div class="tray-head">
+        <span>Active downloads</span>
+        <button class="text-btn" id="trayQueueBtn" type="button">Open queue</button>
+      </div>
+      <div id="trayList" class="tray-list"></div>
+    </section>
+
+    <div class="workspace">
+    <section class="composer" id="composerPane">
+      <div class="url-row">
+        <input id="urlInput" type="text" placeholder="Paste a YouTube or TikTok link..." spellcheck="false" title="Paste a YouTube or TikTok link..." />
+        <button class="btn primary" id="fetchBtn">Fetch</button>
+        <button class="btn download-only" id="browseBtn">Browse</button>
+      </div>
+      <div class="dir-row download-only" id="downloadDirLabel"></div>
+      <div class="preset-row download-only" id="presetRow">
+        <button class="pill active" data-preset="1080p">1080p</button>
+        <button class="pill" data-preset="mp3">.mp3</button>
+        <button class="pill" data-preset="wav">.wav</button>
+        <button class="pill" data-preset="m4a">.m4a</button>
+        <button class="pill" data-preset="custom">Custom</button>
+      </div>
+      <div class="custom-box download-only hidden" id="customBox">
+        <label>
+          Resolution
+          <select id="customResolution">
+            <option value="2160">4K / 2160p</option>
+            <option value="1440">1440p</option>
+            <option value="1080" selected>1080p</option>
+            <option value="720">720p</option>
+            <option value="480">480p</option>
+            <option value="best">Best available</option>
+          </select>
+        </label>
+        <label>
+          Output
+          <select id="customMode">
+            <option value="video">Video MP4</option>
+            <option value="mp3">Audio MP3</option>
+            <option value="wav">Audio WAV</option>
+            <option value="m4a">Audio M4A</option>
+          </select>
+        </label>
+        <label class="grow">
+          Custom yt-dlp format
+          <input id="customFormatString" type="text" placeholder="Optional, e.g. bv*+ba/b" spellcheck="false" />
+        </label>
+      </div>
+      <div class="preview hidden" id="previewCard">
+        <img id="previewThumb" alt="" />
+        <div class="preview-meta">
+          <div class="preview-title" id="previewTitle"></div>
+          <div class="preview-sub" id="previewSub"></div>
+          <div class="item-format" id="previewFormat"></div>
+            <div class="inline-progress hidden" id="previewProgress">
+              <div class="progress" id="previewProgressTrack"><span id="previewProgressBar"></span></div>
+              <div class="job-foot" id="previewProgressLabel"></div>
+            </div>
+            <div class="drag-hint hidden" id="previewDragHint"></div>
+          </div>
+        <div class="card-actions" id="previewActions">
+          <button class="btn primary" id="downloadBtn">Download</button>
+        </div>
+      </div>
+      <div class="banner hidden" id="binaryBanner"></div>
+    </section>
+
+    <main class="panel">
+      <section class="search-section hidden" id="searchSection">
+        <div class="section-head">
+          <h2>Search results</h2>
+        </div>
+        <div id="searchList" class="search-list">
+          <div class="empty">Search YouTube to see matching videos.</div>
+        </div>
+      </section>
+
+      <section class="queue-section hidden" id="queueSection">
+        <div class="section-head">
+          <h2>Queue</h2>
+          <button class="text-btn" id="clearFinishedBtn">Clear finished</button>
+        </div>
+        <div id="queueList" class="queue-list">
+          <div class="empty">No downloads yet. Fetch a link to get started.</div>
+        </div>
+      </section>
+
+      <section class="playlist-section hidden" id="playlistSection">
+        <div class="section-head">
+          <h2 id="playlistHeading">Watched playlists <span class="info" title="Anything added to a playlist you watch downloads on its own, in the background.">!</span></h2>
+        </div>
+        <p class="hint">Anything added to a playlist you watch downloads on its own, in the background.</p>
+        <div class="url-row">
+          <input id="playlistInput" type="text" placeholder="Paste a playlist URL..." spellcheck="false" />
+          <button class="btn" id="addPlaylistBtn">Watch</button>
+        </div>
+        <div id="playlistList" class="playlist-list"></div>
+      </section>
+    </main>
+    </div>
+
+    <footer class="status-footer">
+      <button class="status-toggle" id="statusToggle">
+        <span>Status</span>
+        <span class="badge" id="statusCount">0</span>
+        <span class="status-line" id="statusLine">Ready</span>
+      </button>
+      <button class="btn small" id="copyBtn">Copy</button>
+    </footer>
+    <div class="status-log hidden" id="statusLog"></div>
+
+    <aside class="settings hidden" id="settingsPanel">
+      <div class="settings-card">
+        <div class="section-head">
+          <h2>Settings</h2>
+          <button class="icon-btn" id="closeSettingsBtn" aria-label="Close settings">Close</button>
+        </div>
+        <div class="logo-settings">
+          <div class="logo-preview-wrap">
+            <img class="app-logo hidden" id="settingsLogoPreview" alt="" />
+            <span class="app-mark" id="settingsLogoMark" aria-hidden="true"></span>
+            <div>
+              <div class="job-title">Custom Logo</div>
+              <div class="hint" id="logoStatus">Using the SonomaDLP icon. Choose an image to override it.</div>
+            </div>
+          </div>
+          <div class="url-row">
+            <button class="btn" id="chooseLogoBtn">Choose Logo Image</button>
+            <button class="btn" id="resetLogoBtn">Reset</button>
+          </div>
+        </div>
+        <label>Download folder
+          <div class="url-row">
+            <input id="settingsDownloadDir" type="text" />
+            <button class="btn" id="settingsBrowseBtn">Browse</button>
+          </div>
+        </label>
+        <div class="setting-block">
+          <div class="setting-label">Default download type</div>
+          <div class="segmented" id="settingsMediaType" role="radiogroup" aria-label="Default download type">
+            <button class="segment active" type="button" data-media-type="video" role="radio" aria-checked="true">Video</button>
+            <button class="segment" type="button" data-media-type="audio" role="radio" aria-checked="false">Audio</button>
+          </div>
+          <div class="hint">Search results, fetched links, and the Download tab start with this type.</div>
+        </div>
+        <label>yt-dlp path
+          <div class="url-row">
+            <input id="settingsYtDlp" type="text" placeholder="Leave blank to auto-detect" />
+            <button class="btn" id="browseYtDlpBtn">Browse</button>
+          </div>
+        </label>
+        <label>ffmpeg path
+          <div class="url-row">
+            <input id="settingsFfmpeg" type="text" placeholder="Leave blank to auto-detect" />
+            <button class="btn" id="browseFfmpegBtn">Browse</button>
+          </div>
+        </label>
+        <div class="binary-status" id="binaryStatus"></div>
+        <div class="url-row">
+          <button class="btn" id="checkBinariesBtn">Check binaries</button>
+          <button class="btn" id="updateYtDlpBtn">Update yt-dlp</button>
+        </div>
+        <div class="binary-status" id="ytDlpUpdateStatus"></div>
+        <div class="updates-box">
+          <h2>Updates</h2>
+          <div class="hint" id="currentVersionLabel"></div>
+          <label>GitHub repository
+            <input id="settingsGithubRepo" type="text" placeholder="PascAW/SonomaDLP" spellcheck="false" />
+          </label>
+          <label class="check"><input id="settingsAutoCheckUpdates" type="checkbox" /> Automatically check for updates from GitHub Releases</label>
+          <button class="btn" id="checkUpdatesBtn">Check for Updates</button>
+          <div class="binary-status" id="pluginUpdateStatus"></div>
+          <pre class="release-notes hidden" id="releaseNotes"></pre>
+          <div class="progress hidden" id="updateProgressWrap"><span id="updateProgressBar"></span></div>
+          <div class="url-row">
+            <button class="btn primary hidden" id="downloadUpdateBtn">Download update</button>
+            <button class="btn hidden" id="revealUpdateBtn">Show download</button>
+            <button class="btn hidden" id="applyUpdateBtn">Apply update</button>
+          </div>
+        </div>
+        <label>Concurrent downloads
+          <input id="settingsConcurrency" type="number" min="1" max="4" />
+        </label>
+        <label>Concurrent fragments
+          <select id="settingsFragments">
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="4" selected>4</option>
+            <option value="8">8</option>
+          </select>
+        </label>
+        <label>Text size
+          <select id="settingsTextSize">
+            <option value="compact">Compact</option>
+            <option value="default" selected>Default</option>
+            <option value="large">Large</option>
+          </select>
+        </label>
+        <label>Thumbnail / image size
+          <select id="settingsImageSize">
+            <option value="small">Small</option>
+            <option value="medium" selected>Medium</option>
+            <option value="large">Large</option>
+            <option value="hidden">Hidden</option>
+          </select>
+        </label>
+        <label>Playlist poll interval (minutes)
+          <input id="settingsPoll" type="number" min="1" max="180" />
+        </label>
+        <label class="check"><input id="settingsAutoImport" type="checkbox" /> Auto-import into the current Media Pool bin</label>
+        <label class="check"><input id="settingsAppend" type="checkbox" /> Append imported clips to the current timeline</label>
+        <label class="check"><input id="settingsCleanup" type="checkbox" /> Delete partial files when a download is canceled</label>
+        <label class="check"><input id="settingsExisting" type="checkbox" /> Download existing videos when a playlist is first watched</label>
+        <button class="btn" id="aboutBtn">About SonomaDLP</button>
+        <button class="btn primary" id="saveSettingsBtn">Save settings</button>
+      </div>
+    </aside>
+
+    <aside class="about hidden" id="aboutPanel">
+      <div class="about-card">
+        <img class="about-icon hidden" id="aboutIcon" alt="" />
+        <img class="about-wordmark hidden" id="aboutWordmark" alt="SonomaDLP" />
+        <h2 id="aboutName">SonomaDLP</h2>
+        <div class="about-version" id="aboutVersion">Version 1.0.0</div>
+        <p class="about-copy" id="aboutDescription">Download media with yt-dlp and ffmpeg, then import Resolve-safe files into the current Media Pool bin.</p>
+        <button class="btn primary" id="closeAboutBtn">Close</button>
+      </div>
+    </aside>
+  </div>
+  <script src="lib/queue-view.js"></script>
+  <script src="renderer.js"></script>
+</body>
+</html>

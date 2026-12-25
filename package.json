@@ -1,0 +1,29 @@
+{
+  "name": "sonomadlp",
+  "version": "1.0.0",
+  "description": "SonomaDLP: DaVinci Resolve Studio Workflow Integration plugin for downloading media and importing it into the Media Pool.",
+  "main": "main.js",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/PascAW/SonomaDLP.git"
+  },
+  "homepage": "https://github.com/PascAW/SonomaDLP",
+  "sonomadlp": {
+    "githubRepo": "PascAW/SonomaDLP"
+  },
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test tests/binaries.test.js tests/branding.test.js tests/formats.test.js tests/playlists.test.js tests/progress.test.js tests/queue.test.js tests/updates.test.js tests/ytdlp-updater.test.js tests/search.test.js tests/logo.test.js tests/settings.test.js tests/speed.test.js tests/about.test.js tests/appearance.test.js tests/layout.test.js tests/release.test.js",
+    "check": "node scripts/check-syntax.js",
+    "pack": "node scripts/pack-zip.js",
+    "bundle:mac": "node scripts/bundle-binaries.js --platform mac",
+    "bundle:win": "node scripts/bundle-binaries.js --platform win",
+    "package": "node scripts/package-release.js",
+    "package:pkg": "bash scripts/build-pkg-mac.sh",
+    "package:msi": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-msi-win.ps1"
+  },
+  "devDependencies": {
+    "electron": "^36.3.2"
+  }
+}

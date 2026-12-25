@@ -1,0 +1,30 @@
+#!/bin/bash
+set -euo pipefail
+
+PLUGIN_DIR="/Library/Application Support/Blackmagic Design/DaVinci Resolve/Workflow Integration Plugins/com.sonomadlp.resolve"
+NATIVE_CANDIDATES=(
+  "${PLUGIN_DIR}/WorkflowIntegration.node"
+  "/Library/Application Support/Blackmagic Design/DaVinci Resolve/Developer/Workflow Integrations/Examples/SamplePlugin/WorkflowIntegration.node"
+  "/Library/Application Support/Blackmagic Design/DaVinci Resolve/Developer/Workflow Integrations/Examples/SamplePromisePlugin/WorkflowIntegration.node"
+)
+
+mkdir -p "${PLUGIN_DIR}"
+
+if [[ ! -f "${PLUGIN_DIR}/WorkflowIntegration.node" ]]; then
+  for candidate in "${NATIVE_CANDIDATES[@]}"; do
+    if [[ -f "${candidate}" && "${candidate}" != "${PLUGIN_DIR}/WorkflowIntegration.node" ]]; then
+      cp "${candidate}" "${PLUGIN_DIR}/WorkflowIntegration.node"
+      break
+    fi
+  done
+fi
+
+if [[ -d "${PLUGIN_DIR}/bin/mac" ]]; then
+  find "${PLUGIN_DIR}/bin/mac" -type f -exec chmod +x {} \;
+fi
+
+if command -v xattr >/dev/null 2>&1; then
+  xattr -dr com.apple.quarantine "${PLUGIN_DIR}" >/dev/null 2>&1 || true
+fi
+
+exit 0

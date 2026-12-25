@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package
+    Name="SonomaDLP"
+    Manufacturer="PascAW"
+    Version="1.0.0"
+    UpgradeCode="8F3C2A91-6B47-4E1D-9C55-2A7E0D4B91F3"
+    Scope="perMachine"
+    Compressed="yes">
+
+    <SummaryInformation Description="SonomaDLP DaVinci Resolve Workflow Integration plugin" />
+    <MajorUpgrade DowngradeErrorMessage="A newer version of SonomaDLP is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+
+    <StandardDirectory Id="CommonAppDataFolder">
+      <Directory Id="BlackmagicDesignDir" Name="Blackmagic Design">
+        <Directory Id="ResolveDir" Name="DaVinci Resolve">
+          <Directory Id="SupportDir" Name="Support">
+            <Directory Id="PluginsDir" Name="Workflow Integration Plugins">
+              <Directory Id="INSTALLFOLDER" Name="com.sonomadlp.resolve">
+                <Files Include="$(var.SourceDir)\**" />
+              </Directory>
+            </Directory>
+          </Directory>
+        </Directory>
+      </Directory>
+    </StandardDirectory>
+
+    <CustomAction
+      Id="CopyWorkflowIntegration"
+      Directory="INSTALLFOLDER"
+      ExeCommand="cmd.exe /c if not exist WorkflowIntegration.node if exist &quot;%ProgramData%\Blackmagic Design\DaVinci Resolve\Support\Developer\Workflow Integrations\Examples\SamplePlugin\WorkflowIntegration.node&quot; copy /Y &quot;%ProgramData%\Blackmagic Design\DaVinci Resolve\Support\Developer\Workflow Integrations\Examples\SamplePlugin\WorkflowIntegration.node&quot; WorkflowIntegration.node"
+      Execute="deferred"
+      Impersonate="no"
+      Return="ignore" />
+
+    <InstallExecuteSequence>
+      <Custom Action="CopyWorkflowIntegration" After="InstallFiles" Condition="NOT REMOVE" />
+    </InstallExecuteSequence>
+  </Package>
+</Wix>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<BlackmagicDesign>
+    <Plugin>
+        <Id>com.sonomadlp.resolve</Id>
+        <Name>SonomaDLP</Name>
+        <Version>1.0.0</Version>
+        <Description>Download media with bundled yt-dlp and ffmpeg, then import Resolve-safe files into the current Media Pool bin.</Description>
+        <FilePath>main.js</FilePath>
+    </Plugin>
+</BlackmagicDesign>
